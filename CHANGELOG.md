@@ -5,9 +5,9 @@ All notable changes to the BJJ Visualiser. Dates are `YYYY-MM-DD`. Versions foll
 
 ## [Unreleased]
 
-### 2026-11-29 — two-person, step-by-step "Show on figure" (pilot, not yet released)
+### 2026-11-29 — Round 7 (**v1.4.0**, build 7): two-person, step-by-step "Show on figure"
 
-`minor` when released (new feature + schema addition, D-5).
+`minor` (new feature + schema addition, D-5). Commit `11a1a9a`.
 - **Two-person view:** for techniques with a sequence, "Show on figure" switches to two figures
   acting out the technique step by step: caption, Back / Play / Next, step dots. Colour key:
   mint = you (copy these moves), lavender = partner, rose pulse = the part being moved.
