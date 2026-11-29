@@ -5,6 +5,15 @@ All notable changes to the BJJ Visualiser. Dates are `YYYY-MM-DD`. Versions foll
 
 ## [Unreleased]
 
+### 2026-11-29 — Round 6 (**v1.3.0**, build 6): collapsible position notes + navy/pastel theme
+
+`minor` (new app feature + visual refresh; no knowledge facts changed). Commit `e5e64bf`.
+- **Collapsible position notes:** each "Position: how-to" bullet shows only the position;
+  the explanation after the colon opens on tap (all layouts).
+- **Theme:** orange accent dropped for a navy background with pastel accents (sky-blue
+  primary, lavender links, softened belt/status colours); viewer highlight and floor match.
+- Device check on iPhone/iPad Safari still pending.
+
 ### 2026-10-12 — Round 5 (**v1.2.0**, build 5): simplified phone view + fundamentals first
 
 `minor` (schema addition + new app features; includes one fix). Commit `2741cd0`.
