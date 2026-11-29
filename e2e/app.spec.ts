@@ -216,3 +216,21 @@ test("techniques without a sequence keep the one-joint demo", async ({ page }) =
   await expect(americana.locator("button[data-demo]")).toBeVisible();
   await expect(americana.locator("button[data-sequence]")).toHaveCount(0);
 });
+
+test("intro: the real-body model shows first, then fades into the tappable figure; a tap skips it", async ({ page }) => {
+  await page.goto("/");
+  const vp = page.getByTestId("viewport");
+  await expect(vp).toHaveAttribute("data-intro", /^(show|done)$/, { timeout: 20000 });
+  if ((await vp.getAttribute("data-intro")) === "show") {
+    await expect(page.locator("#introLabel")).toBeVisible();
+    await expect(vp).toHaveAttribute("data-intro", "done", { timeout: 8000 }); // 3 s hold + 0.9 s fade
+  }
+  await expect(page.locator("#introLabel")).toBeHidden();
+  await expect(page.locator(".foot .credit")).toContainText("CC BY 4.0");
+  // second load: a tap during the intro goes straight to the figure
+  await page.reload();
+  await expect(vp).toHaveAttribute("data-intro", /^(show|done)$/, { timeout: 20000 });
+  const box = await page.locator("#viewport canvas").boundingBox();
+  await page.mouse.click(box!.x + 5, box!.y + 5);
+  await expect(vp).toHaveAttribute("data-intro", "done", { timeout: 2000 });
+});

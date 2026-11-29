@@ -5,6 +5,18 @@ All notable changes to the BJJ Visualiser. Dates are `YYYY-MM-DD`. Versions foll
 
 ## [Unreleased]
 
+### 2026-11-29 — real-body intro (pending release)
+
+`minor` (new feature).
+- **Intro:** for the first 3 s the app shows a real, textured BJJ fighter, then cross-fades
+  (0.9 s) into the tappable anatomy figure, so the abstract model reads as a body. Any tap,
+  selection or demo skips it. If the 6.8 MB model is not in within 2.5 s of the figure, the intro is
+  skipped, so it never delays the app.
+- **Asset + credit:** `app/models/bjj-fighter-intro.usdz`, "Brazilian Jiu-Jitsu Fighter BJJ" by
+  Tulio Portela, CC BY 4.0 (author, licence and source read from the file's own metadata). Credited
+  in the footer and README. This is the same mesh D-2 rejected as a *rig*; it is used here only as a
+  static picture.
+
 ### 2026-11-29 — Round 7 (**v1.4.0**, build 7): two-person, step-by-step "Show on figure"
 
 `minor` (new feature + schema addition, D-5). Commit `11a1a9a`.

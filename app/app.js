@@ -11,7 +11,7 @@ const dom = {
   panelHome: $("panelHome"), panelRegion: $("panelRegion"), regionList: $("regionList"),
   panelScroll: $("panelScroll"), sheetHandle: $("sheetHandle"),
   resetPoseButton: $("resetPoseButton"), arLink: $("arLink"), versionLabel: $("versionLabel"), kbLabel: $("kbLabel"),
-  hoverLabel: $("hoverLabel"), filterToggle: $("filterToggle")
+  hoverLabel: $("hoverLabel"), filterToggle: $("filterToggle"), introLabel: $("introLabel")
 };
 
 function setStatus(state, message) {
@@ -38,6 +38,9 @@ async function main() {
   try {
     viewer = await createViewer({
       container: dom.viewport, rigMeta, modelUrl: "./models/anatomy-rig.usdz", onStatus: setStatus,
+      // A real, textured body for the first 3 s, then a cross-fade into the anatomy rig (CC BY 4.0, footer).
+      introUrl: "./models/bjj-fighter-intro.usdz", introMs: 3000,
+      onIntro: (phase) => { dom.introLabel.hidden = phase !== "show"; },
       onPick: (hit) => { if (hit) panel.select(hit.region, hit.side); },
       onPairExit: () => { sequences?.hide(); if (panel.getSelection()) dom.sideBadge.hidden = false; },
       onHover: (h) => {

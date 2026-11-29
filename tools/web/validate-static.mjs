@@ -14,6 +14,7 @@ const requiredFiles = [
   "data/knowledge.json",
   "models/anatomy-rig.usdz",
   "models/anatomy-rig.json",
+  "models/bjj-fighter-intro.usdz", // CC BY 4.0, Tulio Portela — credited in the footer (index.html)
   "vendor/three/build/three.module.js",
   "vendor/three/build/three.core.js",
   "vendor/three/examples/jsm/controls/OrbitControls.js",

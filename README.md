@@ -67,3 +67,11 @@ Technique*) and established coaching sites. Every entry shows its citations unde
 v0.1 (June 2026) was a note → scene JSON → Blender-prompt pipeline with a static USDZ
 viewer; it is archived under `legacy/note-to-scene/`. The 2026-10-11 repurpose is recorded
 in `docs/decisions/2026-10-11-repurpose-tap-to-revise.md`.
+
+## Credits
+- Intro model (first 3 s of the app): ["Brazilian Jiu-Jitsu Fighter BJJ"](https://sketchfab.com/3d-models/brazilian-jiu-jitsu-fighter-bjj-f5f1d7ef88db422ca060fc54780685e3)
+  by [Tulio Portela](https://sketchfab.com/TulioPortela), licensed
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used unmodified except for scaling to the
+  rig's 1.75 m stature at runtime. File: `app/models/bjj-fighter-intro.usdz`. Credited in the app footer.
+- three.js r181 (MIT), vendored under `app/vendor/three/`.
+

@@ -14,7 +14,7 @@ const HIGHLIGHT = new THREE.Color(0x8fc3ff);
 const PULSE = new THREE.Color(0x5aa8ff);
 const TAP_SLOP_PX = 8;
 
-export async function createViewer({ container, rigMeta, modelUrl, onPick, onHover, onStatus, onPairPick, onPairExit }) {
+export async function createViewer({ container, rigMeta, modelUrl, introUrl = null, introMs = 3000, onIntro, onPick, onHover, onStatus, onPairPick, onPairExit }) {
   const status = (s, m) => onStatus?.(s, m);
   status("loading", "Loading the anatomy rig…");
 
@@ -54,6 +54,8 @@ export async function createViewer({ container, rigMeta, modelUrl, onPick, onHov
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.003; scene.add(ring);
 
   // --- rig --------------------------------------------------------------------------------
+  // The intro model (a real, textured body) downloads alongside the rig; see "intro" below.
+  const introLoad = introUrl ? new USDLoader().loadAsync(introUrl).catch(() => null) : null;
   const model = await new USDLoader().loadAsync(modelUrl);
   // Each figure hangs from a pivot group at the root joint (pelvis), so a whole-body placement
   // (lying on the back, seated, turned) is one root transform. Identity root = the standing figure.
@@ -155,6 +157,7 @@ export async function createViewer({ container, rigMeta, modelUrl, onPick, onHov
     }
   }
   function selectRegion(region, side = null) {
+    skipIntro();
     if (pair) exitPair();
     selected = region ? { region, side } : null;
     container.dataset.selectedRegion = region ?? "";
@@ -245,6 +248,7 @@ export async function createViewer({ container, rigMeta, modelUrl, onPick, onHov
     paint();
   }
   function playDemo({ joint, axis, direction = 1, side = null, region = null }) {
+    skipIntro();
     stopDemo();
     const dofs = dofsFor(joint);
     if (!dofs.length || axis === "none" || axis === "compression") return pulseOnly(region, side);
@@ -431,6 +435,7 @@ export async function createViewer({ container, rigMeta, modelUrl, onPick, onHov
   }
 
   async function enterPair() {
+    skipIntro();
     stopDemo();
     const fig = await ensureAttacker();
     selected = null;
@@ -533,11 +538,76 @@ export async function createViewer({ container, rigMeta, modelUrl, onPick, onHov
     onPairPick?.({ who, prim: hit.object.name, joint: rigMeta.prims[hit.object.name]?.joint ?? null });
   }
 
+  // --- intro: a real body first, then the tappable model ------------------------------------
+  // For the first few seconds the textured fighter (a static, unrigged mesh) stands where the
+  // figure will be, then cross-fades into the anatomy rig, so the abstract model reads as a body.
+  // The rig is loaded and tappable throughout; any tap, selection or demo skips straight to it.
+  // A slow download never delays the app: if the fighter is not in within INTRO_WAIT_MS of the rig, skip.
+  const INTRO_WAIT_MS = 2500, FADE_MS = 900;
+  let intro = null; // { phase: "wait" | "show" | "fade" | "done", fighter, mats, t0, fadeMs }
+  function setAnatomyOpacity(a, final = false) {
+    for (const m of prims) {
+      const transparent = !final;
+      if (m.material.transparent !== transparent) { m.material.transparent = transparent; m.material.needsUpdate = true; }
+      m.material.opacity = a;
+      m.material.depthWrite = final || a > 0.5;
+    }
+  }
+  function startIntro(fighter) {
+    if (intro?.phase !== "wait") return;
+    // Normalise whatever units/up-axis the asset uses to the rig's stature, feet on the ground.
+    const box = new THREE.Box3().setFromObject(fighter);
+    const size = box.getSize(new THREE.Vector3());
+    fighter.scale.multiplyScalar(rigMeta.stature_m / size.y);
+    fighter.updateMatrixWorld(true);
+    box.setFromObject(fighter);
+    const c = box.getCenter(new THREE.Vector3());
+    fighter.position.x -= c.x; fighter.position.z -= c.z; fighter.position.y -= box.min.y;
+    const mats = [];
+    fighter.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; mats.push(o.material); } });
+    scene.add(fighter);
+    Object.assign(intro, { phase: "show", fighter, mats, t0: performance.now() });
+    container.dataset.intro = "show";
+    onIntro?.("show");
+  }
+  function endIntro() {
+    if (!intro || intro.phase === "done") return;
+    if (intro.fighter) {
+      scene.remove(intro.fighter);
+      intro.fighter.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } });
+    }
+    intro = { phase: "done" };
+    setAnatomyOpacity(1, true);
+    container.dataset.intro = "done";
+    onIntro?.("done");
+  }
+  function skipIntro() {
+    if (!intro || intro.phase === "done") return;
+    if (intro.phase === "show") Object.assign(intro, { phase: "fade", t0: performance.now(), fadeMs: 300 });
+    else if (intro.phase === "wait") endIntro();
+  }
+  if (introLoad) {
+    intro = { phase: "wait" };
+    container.dataset.intro = "wait";
+    setAnatomyOpacity(0);
+    Promise.race([introLoad, new Promise((r) => setTimeout(() => r(null), INTRO_WAIT_MS))])
+      .then((fighter) => (fighter && intro?.phase === "wait" ? startIntro(fighter) : endIntro()));
+    intro.step = (now) => {
+      if (intro.phase === "show" && now - intro.t0 > introMs) Object.assign(intro, { phase: "fade", t0: now, fadeMs: FADE_MS });
+      if (intro.phase === "fade") {
+        const k = Math.min(1, (now - intro.t0) / intro.fadeMs);
+        for (const m of intro.mats) m.opacity = 1 - k;
+        setAnatomyOpacity(k);
+        if (k >= 1) endIntro();
+      }
+    };
+  }
+
   // --- picking ----------------------------------------------------------------------------
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   let down = null;
-  renderer.domElement.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
+  renderer.domElement.addEventListener("pointerdown", (e) => { skipIntro(); down = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
   renderer.domElement.addEventListener("pointerup", (e) => {
     if (!down || down.id !== e.pointerId) return;
     const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
@@ -587,6 +657,7 @@ export async function createViewer({ container, rigMeta, modelUrl, onPick, onHov
     camTween?.(now);
     demo?.step?.(now);
     pair?.step?.(now);
+    intro?.step?.(now);
     controls.update();
     if (container.clientWidth > 0 && container.clientHeight > 0) renderer.render(scene, camera);
     raf = requestAnimationFrame(loop);
@@ -623,7 +694,7 @@ export async function createViewer({ container, rigMeta, modelUrl, onPick, onHov
   return {
     __debug,
     selectRegion, clearSelection, resetPose, resetCamera, setJointAngle, getJointAngles, playDemo, stopDemo,
-    enterPair, exitPair, playSequence, showPose, fitPair, inPair: () => !!pair,
+    enterPair, exitPair, playSequence, showPose, fitPair, inPair: () => !!pair, skipIntro,
     dofsFor, hasSide: (articulation) => bones.has(`${articulation}_L`),
     dispose() { cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); renderer.dispose(); }
   };

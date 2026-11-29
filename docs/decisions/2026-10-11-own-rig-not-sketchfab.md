@@ -31,3 +31,10 @@ Verified in headless Chromium and WebKit: three.js r181 `USDLoader` yields 1 `Sk
 - Prim/joint names are a public contract (knowledge `demo_motion`, panel, tests).
 - The figure is a mannequin, not a photoreal body. That is acceptable for revision and keeps
   the USDZ at ~83 KB. A skinned "pretty" mesh can be layered later as extra prims.
+
+## Addendum 2026-11-29
+The licence is now known: the file's own `customLayerData` says **CC-BY-4.0, Tulio Portela**
+(sketchfab.com/3d-models/brazilian-jiu-jitsu-fighter-bjj-f5f1d7ef88db422ca060fc54780685e3). It now
+ships as the static **intro model** (first 3 s, then a fade into the rig), credited in the footer. The
+ruling above stands: it is still not the rig.
+
