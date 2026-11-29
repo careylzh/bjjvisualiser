@@ -5,9 +5,9 @@ All notable changes to the BJJ Visualiser. Dates are `YYYY-MM-DD`. Versions foll
 
 ## [Unreleased]
 
-### 2026-11-29 — real-body intro (pending release)
+### 2026-11-29 — Round 8 (**v1.5.0**, build 8): real-body intro
 
-`minor` (new feature).
+`minor` (new feature). Commit `cbadf9b`.
 - **Intro:** for the first 3 s the app shows a real, textured BJJ fighter, then cross-fades
   (0.9 s) into the tappable anatomy figure, so the abstract model reads as a body. Any tap,
   selection or demo skips it. If the 6.8 MB model is not in within 2.5 s of the figure, the intro is
