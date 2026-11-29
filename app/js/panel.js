@@ -36,7 +36,7 @@ const motion = (m) => MOTION_LABEL[m] ?? pretty(m);
 // Same breakpoint as the bottom sheet in styles.css.
 const PHONE = window.matchMedia("(max-width: 759px)");
 
-export function createPanel({ dom, knowledge, viewer }) {
+export function createPanel({ dom, knowledge, viewer, sequences }) {
   const regions = new Map(knowledge.regions.map((r) => [r.id, r]));
   const positions = new Map(knowledge.positions.map((p) => [p.id, p]));
   const filter = { group: "", position: "", role: "" };
@@ -143,7 +143,10 @@ export function createPanel({ dom, knowledge, viewer }) {
 
     let sourcesBox = null;
     const actions = el("div", { class: "card-actions" },
-      t.demo_motion && t.demo_motion.joint !== "none"
+      sequences?.has(t.id)
+        ? el("button", { type: "button", class: "btn primary", "data-sequence": t.id, title: "Two-person, step-by-step", onclick: () => sequences.open(t.id) },
+          "Show on figure", el("span", { class: "steps-n" }, `${knowledge.sequences[t.id].steps.length} steps`))
+        : t.demo_motion && t.demo_motion.joint !== "none"
         ? el("button", { type: "button", class: "btn primary", "data-demo": t.id, onclick: () => viewer.playDemo({ ...t.demo_motion, side: selection?.side ?? null, region: t.primary_target.region }) }, "Show on figure")
         : el("button", { type: "button", class: "btn", onclick: () => viewer.playDemo({ joint: "none", axis: "none", side: selection?.side ?? null, region: t.primary_target.region }) }, "Highlight target"),
       el("button", { type: "button", class: "btn", onclick: (e) => {

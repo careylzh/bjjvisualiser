@@ -1,0 +1,575 @@
+{
+ "technique": "rear_naked_choke",
+ "position": "back_control",
+ "attacker_role": "top",
+ "title": "Rear naked choke from back control",
+ "status": "draft",
+ "sources": [
+  {
+   "ref": "ribeiro2008",
+   "locator": "Submissions chapter (back attacks)"
+  },
+  {
+   "ref": "gracie2003",
+   "locator": "Ch. 6-8"
+  },
+  {
+   "ref": "wikipedia-chokehold",
+   "locator": "Rear naked choke"
+  }
+ ],
+ "camera": {
+  "azimuth": 40,
+  "elevation": 18
+ },
+ "steps": [
+  {
+   "caption": "Back control: chest tight to their back, both heels hooked inside their thighs. One arm over their shoulder, one under their armpit, hands locked on their chest (the seatbelt).",
+   "ms": 900,
+   "hold": 2200,
+   "attacker": {
+    "root": {
+     "pos": [
+      0,
+      0.13,
+      -0.21
+     ],
+     "rot": [
+      -12,
+      0,
+      0
+     ]
+    },
+    "joints": {
+     "spine": [
+      8,
+      0,
+      0
+     ],
+     "chest": [
+      16,
+      0,
+      0
+     ],
+     "hip_L": [
+      120,
+      37,
+      -45
+     ],
+     "knee_L": [
+      105,
+      0
+     ],
+     "hip_R": [
+      120,
+      37,
+      -45
+     ],
+     "knee_R": [
+      105,
+      0
+     ],
+     "shoulder_R": [
+      -57,
+      147,
+      -12
+     ],
+     "elbow_R": [
+      124,
+      0
+     ],
+     "shoulder_L": [
+      20,
+      -6,
+      70
+     ],
+     "elbow_L": [
+      121,
+      0
+     ]
+    }
+   },
+   "defender": {
+    "root": {
+     "pos": [
+      0,
+      0.12,
+      0.02
+     ],
+     "rot": [
+      -12,
+      0,
+      0
+     ]
+    },
+    "joints": {
+     "neck": [
+      5,
+      0,
+      0
+     ],
+     "hip_L": [
+      95,
+      8,
+      -9
+     ],
+     "knee_L": [
+      43,
+      0
+     ],
+     "hip_R": [
+      95,
+      8,
+      -9
+     ],
+     "knee_R": [
+      43,
+      0
+     ],
+     "shoulder_L": [
+      -54,
+      -11,
+      70
+     ],
+     "elbow_L": [
+      150,
+      0
+     ],
+     "shoulder_R": [
+      176,
+      155,
+      -87
+     ],
+     "elbow_R": [
+      150,
+      0
+     ]
+    }
+   },
+   "highlight": {
+    "attacker": [
+     "Hand_L",
+     "Hand_R",
+     "Foot_L",
+     "Foot_R"
+    ],
+    "defender": []
+   }
+  },
+  {
+   "caption": "Slide the arm that is over their shoulder under their chin until your elbow is in front of their throat. Put your head right beside theirs.",
+   "ms": 1300,
+   "hold": 2200,
+   "attacker": {
+    "root": {
+     "pos": [
+      0,
+      0.13,
+      -0.21
+     ],
+     "rot": [
+      -12,
+      0,
+      0
+     ]
+    },
+    "joints": {
+     "spine": [
+      8,
+      0,
+      0
+     ],
+     "chest": [
+      28,
+      0,
+      35
+     ],
+     "hip_L": [
+      120,
+      37,
+      -45
+     ],
+     "knee_L": [
+      105,
+      0
+     ],
+     "hip_R": [
+      120,
+      37,
+      -45
+     ],
+     "knee_R": [
+      105,
+      0
+     ],
+     "shoulder_R": [
+      -60,
+      178,
+      -61
+     ],
+     "elbow_R": [
+      111,
+      0
+     ],
+     "shoulder_L": [
+      20,
+      -6,
+      70
+     ],
+     "elbow_L": [
+      121,
+      0
+     ],
+     "neck": [
+      -44,
+      -45,
+      -35
+     ]
+    }
+   },
+   "defender": {
+    "root": {
+     "pos": [
+      0,
+      0.12,
+      0.02
+     ],
+     "rot": [
+      -12,
+      0,
+      0
+     ]
+    },
+    "joints": {
+     "neck": [
+      12,
+      0,
+      0
+     ],
+     "hip_L": [
+      95,
+      8,
+      -9
+     ],
+     "knee_L": [
+      43,
+      0
+     ],
+     "hip_R": [
+      95,
+      8,
+      -9
+     ],
+     "knee_R": [
+      43,
+      0
+     ],
+     "shoulder_L": [
+      13,
+      -32,
+      55
+     ],
+     "elbow_L": [
+      150,
+      0
+     ],
+     "shoulder_R": [
+      180,
+      164,
+      -56
+     ],
+     "elbow_R": [
+      150,
+      0
+     ]
+    }
+   },
+   "highlight": {
+    "attacker": [
+     "UpperArm_R",
+     "Forearm_R"
+    ],
+    "defender": [
+     "Head"
+    ]
+   }
+  },
+  {
+   "caption": "Choking hand grabs your other biceps. That arm's hand goes behind their head: the lock is set.",
+   "ms": 1300,
+   "hold": 2200,
+   "attacker": {
+    "root": {
+     "pos": [
+      0,
+      0.13,
+      -0.21
+     ],
+     "rot": [
+      -12,
+      0,
+      0
+     ]
+    },
+    "joints": {
+     "spine": [
+      8,
+      0,
+      0
+     ],
+     "chest": [
+      28,
+      0,
+      35
+     ],
+     "hip_L": [
+      120,
+      37,
+      -45
+     ],
+     "knee_L": [
+      105,
+      0
+     ],
+     "hip_R": [
+      120,
+      37,
+      -45
+     ],
+     "knee_R": [
+      105,
+      0
+     ],
+     "shoulder_R": [
+      -43,
+      163,
+      -45
+     ],
+     "elbow_R": [
+      121,
+      0
+     ],
+     "shoulder_L": [
+      -58,
+      160,
+      -65
+     ],
+     "elbow_L": [
+      150,
+      0
+     ],
+     "neck": [
+      -44,
+      -45,
+      -35
+     ]
+    }
+   },
+   "defender": {
+    "root": {
+     "pos": [
+      0,
+      0.12,
+      0.02
+     ],
+     "rot": [
+      -12,
+      0,
+      0
+     ]
+    },
+    "joints": {
+     "neck": [
+      12,
+      0,
+      0
+     ],
+     "hip_L": [
+      95,
+      8,
+      -9
+     ],
+     "knee_L": [
+      43,
+      0
+     ],
+     "hip_R": [
+      95,
+      8,
+      -9
+     ],
+     "knee_R": [
+      43,
+      0
+     ],
+     "shoulder_L": [
+      18,
+      -32,
+      70
+     ],
+     "elbow_L": [
+      150,
+      0
+     ],
+     "shoulder_R": [
+      180,
+      171,
+      -74
+     ],
+     "elbow_R": [
+      150,
+      0
+     ]
+    }
+   },
+   "highlight": {
+    "attacker": [
+     "Hand_R",
+     "Hand_L",
+     "UpperArm_L"
+    ],
+    "defender": []
+   }
+  },
+  {
+   "caption": "Finish: squeeze your elbows together and puff your chest out. Your arm closes on both sides of their neck and cuts blood flow to the brain. They tap in seconds, so let go the moment they do.",
+   "ms": 1400,
+   "hold": 2600,
+   "finish": true,
+   "attacker": {
+    "root": {
+     "pos": [
+      0,
+      0.13,
+      -0.21
+     ],
+     "rot": [
+      -12,
+      0,
+      0
+     ]
+    },
+    "joints": {
+     "spine": [
+      8,
+      0,
+      0
+     ],
+     "chest": [
+      18,
+      0,
+      35
+     ],
+     "hip_L": [
+      120,
+      37,
+      -45
+     ],
+     "knee_L": [
+      105,
+      0
+     ],
+     "hip_R": [
+      120,
+      37,
+      -45
+     ],
+     "knee_R": [
+      105,
+      0
+     ],
+     "shoulder_R": [
+      -60,
+      161,
+      -54
+     ],
+     "elbow_R": [
+      122,
+      0
+     ],
+     "shoulder_L": [
+      -58,
+      160,
+      -65
+     ],
+     "elbow_L": [
+      150,
+      0
+     ],
+     "neck": [
+      -44,
+      -45,
+      -35
+     ]
+    }
+   },
+   "defender": {
+    "root": {
+     "pos": [
+      0,
+      0.12,
+      0.02
+     ],
+     "rot": [
+      -12,
+      0,
+      0
+     ]
+    },
+    "joints": {
+     "neck": [
+      20,
+      0,
+      0
+     ],
+     "hip_L": [
+      95,
+      8,
+      -9
+     ],
+     "knee_L": [
+      43,
+      0
+     ],
+     "hip_R": [
+      95,
+      8,
+      -9
+     ],
+     "knee_R": [
+      43,
+      0
+     ],
+     "shoulder_L": [
+      18,
+      -32,
+      70
+     ],
+     "elbow_L": [
+      150,
+      0
+     ],
+     "shoulder_R": [
+      180,
+      171,
+      -74
+     ],
+     "elbow_R": [
+      150,
+      0
+     ]
+    }
+   },
+   "highlight": {
+    "attacker": [
+     "UpperArm_R",
+     "Forearm_R",
+     "Chest"
+    ],
+    "defender": [
+     "Neck"
+    ]
+   }
+  }
+ ]
+}

@@ -140,3 +140,43 @@ describe("plain language (user feedback 2026-10-12: written for the average prac
     expect(a.primary_target.mechanism).toMatch(/olecranon/i);
   });
 });
+
+describe("step-by-step sequences (D-5: two-person view behind 'Show on figure')", () => {
+  const dir = path.join(root, "knowledge/sequences");
+  const seqs: any[] = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => read(`knowledge/sequences/${f}`));
+  const rigJoints = new Map(rig.joints.map((j: any) => [j.name, j]));
+  it("the pilot ships the kimura and the rear naked choke", () => {
+    expect(seqs.map((s) => s.technique).sort()).toEqual(expect.arrayContaining(["kimura", "rear_naked_choke"]));
+  });
+  it("every sequence is sourced, tied to a listed position, and still marked draft until reviewed", () => {
+    for (const s of seqs) {
+      expect(s.sources.length, s.technique).toBeGreaterThan(0);
+      for (const src of s.sources) expect(sources[src.ref], `${s.technique} → ${src.ref}`).toBeDefined();
+      expect(positionsOf(byId[s.technique]), s.technique).toContain(`${s.position}/${s.attacker_role}`);
+      expect(["draft", "reviewed"]).toContain(s.status);
+    }
+  });
+  it("every pose uses real rig joints with the right number of angles, and the last step is the finish", () => {
+    for (const s of seqs) {
+      expect(s.steps.at(-1).finish, s.technique).toBe(true);
+      for (const st of s.steps) for (const who of ["attacker", "defender"]) for (const [name, vals] of Object.entries(st[who].joints ?? {})) {
+        const j: any = rigJoints.get(name);
+        expect(j, `${s.technique} ${who}.${name}`).toBeDefined();
+        expect((vals as number[]).length, `${s.technique} ${who}.${name}`).toBe(j.dof.length);
+      }
+    }
+  });
+  it("the finish lights up the joint the technique attacks, on the partner", () => {
+    const finish = (id: string) => seqs.find((s) => s.technique === id).steps.at(-1).highlight.defender;
+    expect(finish("kimura")).toContain("Shoulder_L");
+    expect(finish("rear_naked_choke")).toContain("Neck");
+  });
+  it("the kimura finish twists the partner's shoulder inward past its normal limit", () => {
+    const ir = seqs.find((s) => s.technique === "kimura").steps.at(-1).defender.joints.shoulder_L[2];
+    const range = (rigJoints.get("shoulder_L") as any).dof[2].range;
+    expect(ir).toBeGreaterThan(range[1]);
+  });
+  it("captions are plain language", () => {
+    for (const s of seqs) for (const st of s.steps) expect(jargonHits(st.caption), st.caption).toEqual([]);
+  });
+});

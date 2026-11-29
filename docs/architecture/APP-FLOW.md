@@ -36,6 +36,15 @@ limit in that direction plus an overshoot (≤ 30°), optional `demo_setup` comp
 (e.g. elbow 90° for shoulder rotation), eases in 0.9 s, holds 0.6 s, eases out 0.7 s,
 pulsing the target region. Chokes / compressions (`joint: none`) pulse only.
 
+## Two-person view (step-by-step sequences, D-5)
+If `knowledge.sequences[technique]` exists, "Show on figure" calls `sequences.open(id)`
+(`app/js/sequence.js`) → `viewer.playSequence(seq)`. The viewer lazily loads a second copy of the
+USDZ (the attacker), tints both figures (mint = you, lavender = partner), frames every step at once,
+and interpolates root transforms (slerp) and joint angles between step poses (`ms`), pausing `hold`
+while playing. Each frame pulses the step's `highlight` prims. Back/Play/Next/dots drive the
+controller; ✕, Reset, Escape or choosing a region calls `viewer.exitPair()`, which restores the
+single figure. On phones the sheet drops to its handle while the view is open.
+
 ## Pose math
 `bone.quaternion = rest × Π_i R(axis_i, sign_i · mirror_i(side) · value_i)` over the joint's
 DOF list in order, where `axis ∈ {X, Y, Z, LONG}` in the joint's local (= anatomical) frame.

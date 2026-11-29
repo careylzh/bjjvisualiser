@@ -1,0 +1,603 @@
+{
+ "technique": "kimura",
+ "position": "side_control",
+ "attacker_role": "top",
+ "title": "Kimura from side control",
+ "status": "draft",
+ "sources": [
+  {
+   "ref": "kesting-kimura-cheatsheet-2025",
+   "locator": "side control and north-south positions"
+  },
+  {
+   "ref": "gracie2001",
+   "locator": "entry 'The kimura lock'"
+  },
+  {
+   "ref": "wikipedia-armlock",
+   "locator": "Ude-garami / double wristlock section"
+  }
+ ],
+ "camera": {
+  "azimuth": 80,
+  "elevation": 52
+ },
+ "steps": [
+  {
+   "caption": "Side control: chest on their chest, knees tight to their side. Their far arm pushes on your neck or shoulder to make space.",
+   "ms": 900,
+   "hold": 2000,
+   "attacker": {
+    "root": {
+     "pos": [
+      -0.36,
+      0.33,
+      -0.313
+     ],
+     "rot": [
+      88,
+      90,
+      0
+     ]
+    },
+    "joints": {
+     "spine": [
+      10,
+      0,
+      0
+     ],
+     "chest": [
+      5,
+      0,
+      0
+     ],
+     "neck": [
+      -25,
+      0,
+      0
+     ],
+     "hip_L": [
+      66,
+      17,
+      1
+     ],
+     "knee_L": [
+      83,
+      0
+     ],
+     "hip_R": [
+      66,
+      17,
+      1
+     ],
+     "knee_R": [
+      83,
+      0
+     ],
+     "shoulder_L": [
+      20,
+      10,
+      18
+     ],
+     "elbow_L": [
+      150,
+      0
+     ],
+     "shoulder_R": [
+      38,
+      14,
+      23
+     ],
+     "elbow_R": [
+      150,
+      0
+     ]
+    }
+   },
+   "defender": {
+    "root": {
+     "pos": [
+      0,
+      0.115,
+      0
+     ],
+     "rot": [
+      -90,
+      0,
+      0
+     ]
+    },
+    "joints": {
+     "hip_L": [
+      12,
+      4,
+      0
+     ],
+     "hip_R": [
+      12,
+      4,
+      0
+     ],
+     "knee_L": [
+      18,
+      0
+     ],
+     "knee_R": [
+      18,
+      0
+     ],
+     "ankle_L": [
+      30,
+      0
+     ],
+     "ankle_R": [
+      30,
+      0
+     ],
+     "shoulder_L": [
+      180,
+      108,
+      -76
+     ],
+     "elbow_L": [
+      150,
+      0
+     ],
+     "shoulder_R": [
+      -34,
+      -16,
+      39
+     ],
+     "elbow_R": [
+      150,
+      0
+     ]
+    }
+   },
+   "highlight": {
+    "attacker": [
+     "Chest"
+    ],
+    "defender": [
+     "UpperArm_L",
+     "Forearm_L"
+    ]
+   }
+  },
+  {
+   "caption": "Push their far arm to the mat and pin the wrist by their hip with your hand nearest their hips. Their elbow stays bent.",
+   "ms": 1200,
+   "hold": 2000,
+   "attacker": {
+    "root": {
+     "pos": [
+      -0.36,
+      0.33,
+      -0.313
+     ],
+     "rot": [
+      88,
+      90,
+      0
+     ]
+    },
+    "joints": {
+     "spine": [
+      10,
+      0,
+      0
+     ],
+     "chest": [
+      5,
+      0,
+      0
+     ],
+     "neck": [
+      -25,
+      0,
+      0
+     ],
+     "hip_L": [
+      66,
+      17,
+      1
+     ],
+     "knee_L": [
+      83,
+      0
+     ],
+     "hip_R": [
+      66,
+      17,
+      1
+     ],
+     "knee_R": [
+      83,
+      0
+     ],
+     "shoulder_L": [
+      13,
+      2,
+      25
+     ],
+     "elbow_L": [
+      150,
+      0
+     ],
+     "shoulder_R": [
+      79,
+      158,
+      12
+     ],
+     "elbow_R": [
+      117,
+      0
+     ]
+    }
+   },
+   "defender": {
+    "root": {
+     "pos": [
+      0,
+      0.115,
+      0
+     ],
+     "rot": [
+      -90,
+      0,
+      0
+     ]
+    },
+    "joints": {
+     "hip_L": [
+      12,
+      4,
+      0
+     ],
+     "hip_R": [
+      12,
+      4,
+      0
+     ],
+     "knee_L": [
+      18,
+      0
+     ],
+     "knee_R": [
+      18,
+      0
+     ],
+     "ankle_L": [
+      30,
+      0
+     ],
+     "ankle_R": [
+      30,
+      0
+     ],
+     "shoulder_L": [
+      0,
+      62,
+      68
+     ],
+     "elbow_L": [
+      90,
+      0
+     ],
+     "shoulder_R": [
+      -34,
+      -16,
+      39
+     ],
+     "elbow_R": [
+      150,
+      0
+     ]
+    }
+   },
+   "highlight": {
+    "attacker": [
+     "Hand_R",
+     "Forearm_R"
+    ],
+    "defender": [
+     "Forearm_L",
+     "Hand_L"
+    ]
+   }
+  },
+  {
+   "caption": "Thread your other arm under their upper arm, just above the elbow, and grab your own wrist. That is the figure-four (kimura) grip.",
+   "ms": 1300,
+   "hold": 2200,
+   "attacker": {
+    "root": {
+     "pos": [
+      -0.36,
+      0.33,
+      -0.313
+     ],
+     "rot": [
+      88,
+      90,
+      0
+     ]
+    },
+    "joints": {
+     "spine": [
+      10,
+      0,
+      0
+     ],
+     "chest": [
+      5,
+      0,
+      0
+     ],
+     "neck": [
+      -25,
+      0,
+      0
+     ],
+     "hip_L": [
+      66,
+      17,
+      1
+     ],
+     "knee_L": [
+      83,
+      0
+     ],
+     "hip_R": [
+      66,
+      17,
+      1
+     ],
+     "knee_R": [
+      83,
+      0
+     ],
+     "shoulder_L": [
+      -13,
+      147,
+      -80
+     ],
+     "elbow_L": [
+      116,
+      0
+     ],
+     "shoulder_R": [
+      79,
+      158,
+      12
+     ],
+     "elbow_R": [
+      117,
+      0
+     ],
+     "wrist_L": [
+      46,
+      -10
+     ]
+    }
+   },
+   "defender": {
+    "root": {
+     "pos": [
+      0,
+      0.115,
+      0
+     ],
+     "rot": [
+      -90,
+      0,
+      0
+     ]
+    },
+    "joints": {
+     "hip_L": [
+      12,
+      4,
+      0
+     ],
+     "hip_R": [
+      12,
+      4,
+      0
+     ],
+     "knee_L": [
+      18,
+      0
+     ],
+     "knee_R": [
+      18,
+      0
+     ],
+     "ankle_L": [
+      30,
+      0
+     ],
+     "ankle_R": [
+      30,
+      0
+     ],
+     "shoulder_L": [
+      0,
+      62,
+      68
+     ],
+     "elbow_L": [
+      90,
+      0
+     ],
+     "shoulder_R": [
+      -34,
+      -16,
+      39
+     ],
+     "elbow_R": [
+      150,
+      0
+     ]
+    }
+   },
+   "highlight": {
+    "attacker": [
+     "Hand_L",
+     "Forearm_L",
+     "UpperArm_L"
+    ],
+    "defender": [
+     "Elbow_L"
+    ]
+   }
+  },
+  {
+   "caption": "Finish: keep their elbow bent at a right angle, lift the elbow and drive their hand up behind their back. The shoulder twists inward past its limit. Circling toward their head tightens it. Go slowly, they tap early.",
+   "ms": 1800,
+   "hold": 2600,
+   "finish": true,
+   "attacker": {
+    "root": {
+     "pos": [
+      -0.33,
+      0.36,
+      -0.362
+     ],
+     "rot": [
+      88,
+      90,
+      0
+     ]
+    },
+    "joints": {
+     "spine": [
+      10,
+      0,
+      0
+     ],
+     "chest": [
+      5,
+      0,
+      0
+     ],
+     "neck": [
+      -25,
+      0,
+      0
+     ],
+     "hip_L": [
+      66,
+      17,
+      1
+     ],
+     "knee_L": [
+      83,
+      0
+     ],
+     "hip_R": [
+      66,
+      17,
+      1
+     ],
+     "knee_R": [
+      83,
+      0
+     ],
+     "shoulder_L": [
+      -10,
+      169,
+      -90
+     ],
+     "elbow_L": [
+      85,
+      0
+     ],
+     "shoulder_R": [
+      83,
+      131,
+      33
+     ],
+     "elbow_R": [
+      130,
+      0
+     ],
+     "wrist_L": [
+      41,
+      -3
+     ]
+    }
+   },
+   "defender": {
+    "root": {
+     "pos": [
+      0,
+      0.115,
+      0
+     ],
+     "rot": [
+      -90,
+      0,
+      -12
+     ]
+    },
+    "joints": {
+     "hip_L": [
+      12,
+      4,
+      0
+     ],
+     "hip_R": [
+      12,
+      4,
+      0
+     ],
+     "knee_L": [
+      18,
+      0
+     ],
+     "knee_R": [
+      18,
+      0
+     ],
+     "ankle_L": [
+      30,
+      0
+     ],
+     "ankle_R": [
+      30,
+      0
+     ],
+     "shoulder_L": [
+      30,
+      58,
+      100
+     ],
+     "elbow_L": [
+      90,
+      0
+     ],
+     "shoulder_R": [
+      -34,
+      -16,
+      39
+     ],
+     "elbow_R": [
+      150,
+      0
+     ]
+    }
+   },
+   "highlight": {
+    "attacker": [
+     "Forearm_L",
+     "Forearm_R"
+    ],
+    "defender": [
+     "Shoulder_L",
+     "UpperArm_L"
+    ]
+   }
+  }
+ ]
+}

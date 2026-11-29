@@ -175,5 +175,44 @@ test("phone: a simplified view — bullets, explanations collapsed, filters fold
   await expect(kimura.locator(".mech")).toBeHidden();
   await openCard(kimura);
   await expect(kimura.locator(".mech")).toBeVisible();
-  await expect(kimura.locator("button[data-demo]")).toBeVisible();
+  await expect(kimura.locator("button[data-sequence]")).toBeVisible();
+});
+
+test("Show on figure opens the two-person, step-by-step view with a colour key", async ({ page }) => {
+  await loaded(page);
+  await page.locator('#regionList button[data-region="shoulder"]').click();
+  const kimura = page.locator('article[data-technique="kimura"]');
+  await openCard(kimura);
+  await kimura.locator("button[data-sequence]").click();
+  await expect(page.locator("#app")).toHaveAttribute("data-pair", "on");
+  await expect(page.getByTestId("viewport")).toHaveAttribute("data-mode", "pair");
+  const bar = page.locator(".seq-bar");
+  await expect(bar).toBeVisible();
+  await expect(page.locator(".seq-legend")).toContainText("You");
+  await expect(page.locator(".seq-legend")).toContainText("Partner");
+  await expect(bar.locator(".seq-count")).toHaveText(/^1 \/ \d+$/);
+  await expect(bar.locator(".seq-caption")).toContainText(/side control/i);
+  await bar.locator(".seq-play").click(); // pause, then step by hand
+  await bar.locator(".seq-next").click();
+  await expect(bar.locator(".seq-count")).toHaveText(/^2 \/ \d+$/);
+  await bar.locator(".seq-prev").click();
+  await expect(bar.locator(".seq-count")).toHaveText(/^1 \/ \d+$/);
+  // the step card and colour key stay inside the viewport on every layout
+  const vp = await page.getByTestId("viewport").boundingBox();
+  const bb = await bar.boundingBox();
+  expect(bb!.y + bb!.height).toBeLessThanOrEqual(vp!.y + vp!.height + 1);
+  expect(bb!.x).toBeGreaterThanOrEqual(vp!.x - 1);
+  await bar.locator(".seq-close").click();
+  await expect(page.locator("#app")).not.toHaveAttribute("data-pair", "on");
+  await expect(page.getByTestId("viewport")).not.toHaveAttribute("data-mode", "pair");
+  await expect(bar).toBeHidden();
+});
+
+test("techniques without a sequence keep the one-joint demo", async ({ page }) => {
+  await loaded(page);
+  await page.locator('#regionList button[data-region="shoulder"]').click();
+  const americana = page.locator('article[data-technique="americana"]');
+  await openCard(americana);
+  await expect(americana.locator("button[data-demo]")).toBeVisible();
+  await expect(americana.locator("button[data-sequence]")).toHaveCount(0);
 });

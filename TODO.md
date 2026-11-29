@@ -17,8 +17,11 @@ State → [HANDOFF.md](HANDOFF.md); history → [CHANGELOG.md](CHANGELOG.md). Up
 - [ ] **Position pose presets** — pose the figure as the defender in each position (mount
       bottom, side-control bottom, turtle, …) so taps happen on a body in context. Needs a
       pose table per position (joint angles) — data in the rig JSON, not code.
-- [ ] **Attacker figure** — a second, dimmed figure showing the grip/lever for the selected
-      technique. Big; only after presets.
+- [x] **Attacker figure** — done as the two-person step-by-step view (D-5, 2026-11-29 pilot).
+- [ ] **Review the pilot sequences** (kimura, rear naked choke) in `app/editor.html` against their
+      sources; fix grips and contact, then set `status: "reviewed"`.
+- [ ] **Armbar from closed guard sequence** — first attempt was unreadable (bodies overlap); author
+      it in the pose editor, then the other fundamentals (D-4 tier order).
 - [ ] **Revision mode / quiz** — hide the names, show the region + position, reveal on tap;
       track what the user has revised (localStorage only — no accounts).
 - [ ] **Skill tree & journey timeline** — the earlier module ideas (see git history of

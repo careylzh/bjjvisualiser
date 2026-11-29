@@ -14,7 +14,7 @@ const HIGHLIGHT = new THREE.Color(0x8fc3ff);
 const PULSE = new THREE.Color(0x5aa8ff);
 const TAP_SLOP_PX = 8;
 
-export async function createViewer({ container, rigMeta, modelUrl, onPick, onHover, onStatus }) {
+export async function createViewer({ container, rigMeta, modelUrl, onPick, onHover, onStatus, onPairPick, onPairExit }) {
   const status = (s, m) => onStatus?.(s, m);
   status("loading", "Loading the anatomy rig…");
 
@@ -55,7 +55,19 @@ export async function createViewer({ container, rigMeta, modelUrl, onPick, onHov
 
   // --- rig --------------------------------------------------------------------------------
   const model = await new USDLoader().loadAsync(modelUrl);
-  scene.add(model);
+  // Each figure hangs from a pivot group at the root joint (pelvis), so a whole-body placement
+  // (lying on the back, seated, turned) is one root transform. Identity root = the standing figure.
+  const rootJoint = rigMeta.joints.find((j) => !j.parent);
+  const REST_ROOT = new THREE.Vector3(...rootJoint.rest_world);
+  function wrapFigure(m) {
+    const g = new THREE.Group();
+    g.position.copy(REST_ROOT);
+    m.position.copy(REST_ROOT).negate();
+    g.add(m);
+    scene.add(g);
+    return g;
+  }
+  const defenderRoot = wrapFigure(model);
 
   const bones = new Map();          // bone name -> Bone
   const restQuat = new Map();       // bone name -> rest quaternion
@@ -88,16 +100,16 @@ export async function createViewer({ container, rigMeta, modelUrl, onPick, onHov
   const AX = { X: new THREE.Vector3(1, 0, 0), Y: new THREE.Vector3(0, 1, 0), Z: new THREE.Vector3(0, 0, 1) };
 
   // --- pose state -------------------------------------------------------------------------
+  let pair = null; // two-person sequence state (see "two-person view" below); null = single figure
   const angles = new Map(); // bone name -> number[] (deg per DOF)
   const boneFor = (articulation, side) => (side ? `${articulation}_${side}` : articulation);
   const dofsFor = (articulation) => rigMeta.joints.find((j) => j.articulation === articulation)?.dof ?? [];
 
-  function applyBone(boneName) {
-    const bone = bones.get(boneName);
+  // DOF angles (deg, in the rig JSON's DOF order) -> local rotation. Shared by both figures.
+  function boneQuat(boneName, vals) {
     const meta = jointMeta.get(boneName);
-    if (!bone || !meta) return;
-    const vals = angles.get(boneName) ?? [];
     const q = new THREE.Quaternion();
+    if (!meta) return q;
     const tmp = new THREE.Quaternion();
     meta.dof.forEach((d, i) => {
       const v = vals[i] ?? 0;
@@ -107,7 +119,12 @@ export async function createViewer({ container, rigMeta, modelUrl, onPick, onHov
       tmp.setFromAxisAngle(axis, THREE.MathUtils.degToRad(d.sign * mirror * v));
       q.multiply(tmp);
     });
-    bone.quaternion.copy(restQuat.get(boneName)).multiply(q);
+    return q;
+  }
+  function applyBone(boneName) {
+    const bone = bones.get(boneName);
+    if (!bone || !jointMeta.has(boneName)) return;
+    bone.quaternion.copy(restQuat.get(boneName)).multiply(boneQuat(boneName, angles.get(boneName) ?? []));
   }
 
   function setJointAngle(articulation, side, dofIndex, deg) {
@@ -138,6 +155,7 @@ export async function createViewer({ container, rigMeta, modelUrl, onPick, onHov
     }
   }
   function selectRegion(region, side = null) {
+    if (pair) exitPair();
     selected = region ? { region, side } : null;
     container.dataset.selectedRegion = region ?? "";
     paint();
@@ -205,7 +223,8 @@ export async function createViewer({ container, rigMeta, modelUrl, onPick, onHov
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
     // Keep the whole figure framed while nothing is selected (the phone sheet resizes the viewport).
-    if (!selected && !camTween && controls) {
+    if (pair?.seq) { fitPair(pair.seq.steps, pair.seq.camera); return; } // the phone sheet resizes the view
+    if (!selected && !camTween && !pair && controls) {
       const dir = camera.position.clone().sub(controls.target).normalize();
       camera.position.copy(controls.target).add(dir.multiplyScalar(fullBodyDistance()));
     }
@@ -291,6 +310,229 @@ export async function createViewer({ container, rigMeta, modelUrl, onPick, onHov
   }
   const ease = (k) => (k < 0.5 ? 2 * k * k : -1 + (4 - 2 * k) * k);
 
+
+  // --- two-person view: step-by-step technique sequences -----------------------------------
+  // A sequence (knowledge/sequences/*.json, validated by the build) is a list of steps; each step
+  // is a pose for BOTH figures (root placement + joint angles in the rig's DOF order) plus the
+  // body parts to light up. The viewer only interpolates and paints — it knows no technique.
+  // Colour code: attacker = "you" (mint), defender = partner (lavender), parts being moved glow rose.
+  const TINT = { attacker: new THREE.Color(0x9fe3c4), defender: new THREE.Color(0xc9c2f7) };
+  const GLOW = { attacker: new THREE.Color(0x5fe0ad), defender: new THREE.Color(0xff7f9f) };
+  const BLACK = new THREE.Color(0x000000);
+  const figures = {
+    defender: { group: defenderRoot, bones, restQuat, meshes: prims.map((m) => ({ mesh: m, prim: primInfo.get(m).name, base: m.material.color.clone() })) },
+    attacker: null
+  };
+  let attackerLoading = null;
+  function ensureAttacker() {
+    if (figures.attacker) return Promise.resolve(figures.attacker);
+    attackerLoading ??= new USDLoader().loadAsync(modelUrl).then((m) => {
+      const fig = { group: wrapFigure(m), bones: new Map(), restQuat: new Map(), meshes: [] };
+      m.traverse((o) => {
+        if (o.isBone) { fig.bones.set(o.name, o); fig.restQuat.set(o.name, o.quaternion.clone()); }
+        if (o.isSkinnedMesh && rigMeta.prims[o.name]) {
+          o.material = o.material.clone();
+          o.material.emissive = new THREE.Color(0x000000);
+          o.frustumCulled = false;
+          fig.meshes.push({ mesh: o, prim: o.name, base: o.material.color.clone() });
+        }
+      });
+      fig.group.visible = false;
+      figures.attacker = fig;
+      return fig;
+    });
+    return attackerLoading;
+  }
+
+  // step figure data -> { pos, quat, joints }
+  function normFigure(f = {}) {
+    const r = f.root ?? {};
+    const pos = new THREE.Vector3(...(r.pos ?? REST_ROOT.toArray()));
+    const e = (r.rot ?? [0, 0, 0]).map((d) => THREE.MathUtils.degToRad(d));
+    const quat = new THREE.Quaternion().setFromEuler(new THREE.Euler(e[0], e[1], e[2], "YXZ"));
+    return { pos, quat, joints: f.joints ?? {} };
+  }
+  const normPose = (step) => ({ attacker: normFigure(step.attacker), defender: normFigure(step.defender) });
+  function lerpFigure(a, b, k) {
+    const joints = {};
+    for (const name of new Set([...Object.keys(a.joints), ...Object.keys(b.joints)])) {
+      const va = a.joints[name] ?? [], vb = b.joints[name] ?? [];
+      const n = Math.max(va.length, vb.length);
+      joints[name] = Array.from({ length: n }, (_, i) => (va[i] ?? 0) + ((vb[i] ?? 0) - (va[i] ?? 0)) * k);
+    }
+    return { pos: new THREE.Vector3().lerpVectors(a.pos, b.pos, k), quat: new THREE.Quaternion().slerpQuaternions(a.quat, b.quat, k), joints };
+  }
+  const lerpPose = (a, b, k) => ({ attacker: lerpFigure(a.attacker, b.attacker, k), defender: lerpFigure(a.defender, b.defender, k) });
+  function poseFigure(fig, p) {
+    fig.group.position.copy(p.pos);
+    fig.group.quaternion.copy(p.quat);
+    for (const [name, bone] of fig.bones) {
+      bone.quaternion.copy(fig.restQuat.get(name));
+      const vals = p.joints[name];
+      if (vals) bone.quaternion.multiply(boneQuat(name, vals));
+    }
+  }
+  function applyPose(p) { poseFigure(figures.attacker, p.attacker); poseFigure(figures.defender, p.defender); }
+
+  function paintPair(highlight, now) {
+    const k = (Math.sin(now / 170) + 1) / 2;
+    for (const who of ["attacker", "defender"]) {
+      const lit = new Set(highlight?.[who] ?? []);
+      for (const { mesh, prim } of figures[who].meshes) {
+        const on = lit.has(prim);
+        mesh.material.emissive.copy(on ? GLOW[who] : BLACK);
+        mesh.material.emissiveIntensity = on ? (who === "defender" ? 0.3 + 0.5 * k : 0.45) : 0;
+      }
+    }
+  }
+  function tint(on) {
+    for (const who of ["attacker", "defender"]) {
+      for (const { mesh, base } of figures[who]?.meshes ?? []) {
+        mesh.material.color.copy(on ? TINT[who] : base);
+        mesh.material.emissive.copy(BLACK);
+        mesh.material.emissiveIntensity = 0;
+      }
+    }
+  }
+
+  // Frame every step of the sequence at once, so the camera holds still while the figures move.
+  function tweenCameraTo(target, position, ms = 700) {
+    const fromT = controls.target.clone(), fromP = camera.position.clone();
+    const t0 = performance.now();
+    camTween = (now) => {
+      const k = Math.min(1, (now - t0) / ms);
+      const e = ease(k);
+      controls.target.lerpVectors(fromT, target, e);
+      camera.position.lerpVectors(fromP, position, e);
+      if (k >= 1) camTween = null;
+    };
+  }
+  function fitPair(steps, cam = {}) {
+    const box = new THREE.Box3();
+    const v = new THREE.Vector3();
+    for (const step of steps) {
+      applyPose(normPose(step));
+      for (const who of ["attacker", "defender"]) {
+        figures[who].group.updateMatrixWorld(true);
+        for (const bone of figures[who].bones.values()) box.expandByPoint(bone.getWorldPosition(v));
+      }
+    }
+    if (pair?.cur) applyPose(pair.cur); // measuring posed every step; put the current one back
+    box.expandByScalar(0.18);
+    const target = box.getCenter(new THREE.Vector3());
+    const radius = box.getSize(new THREE.Vector3()).length() / 2;
+    const vFov = THREE.MathUtils.degToRad(camera.fov);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+    const dist = THREE.MathUtils.clamp((radius / Math.tan(Math.min(vFov, hFov) / 2)) * 1.05, 1.2, 9.5);
+    target.y -= radius * 0.22; // sit the pair in the upper part of the view: the step card covers the bottom
+    const az = THREE.MathUtils.degToRad(cam.azimuth ?? 35), el = THREE.MathUtils.degToRad(cam.elevation ?? 28);
+    const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+    tweenCameraTo(target, target.clone().add(dir.multiplyScalar(dist)));
+  }
+
+  async function enterPair() {
+    stopDemo();
+    const fig = await ensureAttacker();
+    selected = null;
+    paint();
+    fig.group.visible = true;
+    tint(true);
+    ground.scale.setScalar(1.9);
+    ring.scale.setScalar(1.9);
+    controls.maxDistance = 10; // two bodies on a portrait phone need the camera further back
+    container.dataset.mode = "pair";
+    pair = { seq: null, idx: 0, playing: false, cur: null, highlight: null, step: null, cb: {} };
+    return pair;
+  }
+  function exitPair() {
+    if (!pair) return;
+    pair = null;
+    tint(false);
+    if (figures.attacker) figures.attacker.group.visible = false;
+    defenderRoot.position.copy(REST_ROOT);
+    defenderRoot.quaternion.identity();
+    for (const [name, bone] of bones) bone.quaternion.copy(restQuat.get(name));
+    for (const name of angles.keys()) applyBone(name);
+    ground.scale.setScalar(1);
+    ring.scale.setScalar(1);
+    controls.maxDistance = 6;
+    delete container.dataset.mode;
+    paint();
+    resetCamera();
+    onPairExit?.();
+  }
+
+  // Show one step instantly (the pose editor uses this; so does a jump while paused).
+  function showPose(step) {
+    if (!pair) return;
+    pair.cur = normPose(step);
+    pair.highlight = step.highlight ?? null;
+    pair.playing = false;
+    applyPose(pair.cur);
+    pair.step = (now) => paintPair(pair.highlight, now);
+  }
+
+  async function playSequence(seq, { onStep, onState, autoplay = true } = {}) {
+    if (!pair) await enterPair();
+    const p = pair;
+    p.seq = seq;
+    p.cb = { onStep, onState };
+    const steps = seq.steps;
+    const state = () => p.cb.onState?.({ idx: p.idx, count: steps.length, playing: p.playing, atEnd: p.idx === steps.length - 1 && p.phase === "hold" });
+    function goto(i, { instant = false } = {}) {
+      p.idx = Math.max(0, Math.min(steps.length - 1, i));
+      const step = steps[p.idx];
+      p.from = p.cur ?? normPose(steps[0]);
+      p.to = normPose(step);
+      p.highlight = step.highlight ?? null;
+      p.ms = instant ? 0 : (step.ms ?? 1200);
+      p.t0 = performance.now();
+      p.phase = "move";
+      p.cb.onStep?.(p.idx, step);
+      state();
+    }
+    p.step = (now) => {
+      if (p.phase === "move") {
+        const k = p.ms ? Math.min(1, (now - p.t0) / p.ms) : 1;
+        p.cur = lerpPose(p.from, p.to, ease(k));
+        applyPose(p.cur);
+        if (k >= 1) { p.phase = "hold"; p.tHold = now; state(); }
+      } else if (p.phase === "hold" && p.playing && now - p.tHold > (steps[p.idx].hold ?? 1600)) {
+        if (p.idx < steps.length - 1) goto(p.idx + 1);
+        else { p.playing = false; state(); }
+      }
+      paintPair(p.highlight, now);
+    };
+    const ctl = {
+      play() { if (p.idx === steps.length - 1 && p.phase === "hold") goto(0, { instant: true }); p.playing = true; state(); },
+      pause() { p.playing = false; state(); },
+      toggle() { p.playing ? ctl.pause() : ctl.play(); },
+      next() { goto(p.idx + 1); },
+      prev() { goto(p.idx - 1); },
+      goto,
+      get index() { return p.idx; },
+      get playing() { return p.playing; }
+    };
+    fitPair(steps, seq.camera);
+    p.cur = null;
+    goto(0, { instant: true });
+    p.playing = autoplay;
+    state();
+    return ctl;
+  }
+
+  function pickPair() {
+    const meshes = [];
+    for (const who of ["attacker", "defender"]) for (const m of figures[who].meshes) {
+      m.mesh.computeBoundingSphere(); // skinned bounds go stale once the figure lies down
+      meshes.push(m.mesh);
+    }
+    const hit = ray.intersectObjects(meshes, false)[0];
+    if (!hit) { onPairPick?.(null); return; }
+    const who = figures.attacker.meshes.some((m) => m.mesh === hit.object) ? "attacker" : "defender";
+    onPairPick?.({ who, prim: hit.object.name, joint: rigMeta.prims[hit.object.name]?.joint ?? null });
+  }
+
   // --- picking ----------------------------------------------------------------------------
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -304,6 +546,7 @@ export async function createViewer({ container, rigMeta, modelUrl, onPick, onHov
     const r = renderer.domElement.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
+    if (pair) { pickPair(); return; }
     const hits = ray.intersectObjects(prims, false);
     if (!hits.length) { onPick?.(null); return; }
     // Joint spheres and limb capsules share a surface at the joint; on a near-tie prefer the joint.
@@ -321,7 +564,7 @@ export async function createViewer({ container, rigMeta, modelUrl, onPick, onHov
   // click would select. Touch never hovers, so phones and iPads are unaffected. One raycast per frame max.
   let hoverEvt = null, hoverKey = "";
   renderer.domElement.addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse" || e.buttons) return;
+    if (e.pointerType !== "mouse" || e.buttons || pair) return;
     if (!hoverEvt) requestAnimationFrame(() => {
       const ev = hoverEvt; hoverEvt = null;
       const r = renderer.domElement.getBoundingClientRect();
@@ -343,6 +586,7 @@ export async function createViewer({ container, rigMeta, modelUrl, onPick, onHov
   function loop(now) {
     camTween?.(now);
     demo?.step?.(now);
+    pair?.step?.(now);
     controls.update();
     if (container.clientWidth > 0 && container.clientHeight > 0) renderer.render(scene, camera);
     raf = requestAnimationFrame(loop);
@@ -379,6 +623,7 @@ export async function createViewer({ container, rigMeta, modelUrl, onPick, onHov
   return {
     __debug,
     selectRegion, clearSelection, resetPose, resetCamera, setJointAngle, getJointAngles, playDemo, stopDemo,
+    enterPair, exitPair, playSequence, showPose, fitPair, inPair: () => !!pair,
     dofsFor, hasSide: (articulation) => bones.has(`${articulation}_L`),
     dispose() { cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); renderer.dispose(); }
   };

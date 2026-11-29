@@ -33,15 +33,18 @@ regenerates the bundle, writes the CHANGELOG line, tags). Then the PI pushes:
 
 **Device check (the next thing to do):** open the Pages URL on an iPhone and an iPad in
 Safari. Check: figure loads (status pill disappears), tap on a joint selects it (badge
-top-left names it), the sheet drags, "Show on figure" animates, the AR button opens Quick
+top-left names it), the sheet drags, "Show on figure" animates (kimura/RNC: two-person view), the AR button opens Quick
 Look with the mannequin, no horizontal scroll, safe-area at the bottom. Record the result
 in `KNOWN_ISSUES.md` / `CHANGELOG.md` as OBSERVED, not assumed.
 
 ## Decisions in force
 D-1 repurpose · D-2 own rig (not the Sketchfab fighter) · D-3 heel-hook tibial-rotation
-convention — `docs/decisions/`.
+convention · D-4 technique tier · D-5 step-by-step two-person sequences — `docs/decisions/`.
+
+**Authoring sequences:** `npm run dev`, open `http://localhost:5173/editor.html`, pose both
+figures per step, Download JSON into `knowledge/sequences/`, `npm run build:knowledge`.
 
 ## Known gaps (short)
 No device pass · textbook page locators mostly missing · 5 low-confidence entries ·
-mannequin look (no "pretty" skin) · no second figure for the attacker · no pose presets per
+mannequin look (no "pretty" skin) · step-by-step sequences only for 2 techniques, both draft · no pose presets per
 position. Details in `KNOWN_ISSUES.md` and `TODO.md`.

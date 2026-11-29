@@ -5,6 +5,19 @@ All notable changes to the BJJ Visualiser. Dates are `YYYY-MM-DD`. Versions foll
 
 ## [Unreleased]
 
+### 2026-11-29 — two-person, step-by-step "Show on figure" (pilot, not yet released)
+
+`minor` when released (new feature + schema addition, D-5).
+- **Two-person view:** for techniques with a sequence, "Show on figure" switches to two figures
+  acting out the technique step by step: caption, Back / Play / Next, step dots. Colour key:
+  mint = you (copy these moves), lavender = partner, rose pulse = the part being moved.
+- **Sequences as data:** `knowledge/sequences/<id>.json`, validated by the build (sources, rig
+  joints and DOF counts, normal ranges with a 40° finish allowance, plain-language captions).
+- **Pilot content (draft):** kimura from side control (4 steps), rear naked choke from back
+  control (4 steps). Armbar from closed guard tried and left out (unreadable overlap).
+- **Pose editor:** `app/editor.html` for authoring and refining sequences.
+- Techniques without a sequence keep the one-joint demo.
+
 ### 2026-11-29 — Round 6 (**v1.3.0**, build 6): collapsible position notes + navy/pastel theme
 
 `minor` (new app feature + visual refresh; no knowledge facts changed). Commit `e5e64bf`.

@@ -1,0 +1,25 @@
+/* Pose editor (editor.html) — reuses the app's styles.css; this only lays out the authoring panel. */
+.app.editor { grid-template-rows: auto 1fr; grid-template-areas: "top" "stage"; }
+.app.editor .panel { position: relative; height: auto; border-radius: 0; }
+.app.editor .stage { display: grid; grid-template-columns: 1fr minmax(340px, 440px); overflow: hidden; }
+.app.editor .viewport { position: relative; bottom: auto; min-height: 0; }
+.ed-panel .panel-scroll { padding-top: 10px; }
+.ed-box { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 10px; background: var(--bg-elev); }
+.ed-box h2 { margin: 0 0 8px; font-size: 0.95rem; }
+.ed-box h3 { margin: 12px 0 6px; font-size: 0.85rem; color: var(--muted); }
+.ed-field { display: grid; gap: 3px; margin: 6px 0; font-size: 0.8rem; color: var(--muted); }
+.ed-field input, .ed-field select, .ed-field textarea { font: inherit; font-size: 0.88rem; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.ed-row { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+.ed-row .ed-field { flex: 1; min-width: 90px; }
+.ed-check { display: inline-flex; gap: 6px; align-items: center; font-size: 0.8rem; margin: 3px 10px 3px 0; }
+.ed-slider { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 0.8rem; margin: 6px 0; }
+.ed-slider .range { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+.ed-slider .val { color: var(--muted); font-variant-numeric: tabular-nums; }
+.ed-steps { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 4px; }
+.ed-steps li { display: flex; gap: 8px; align-items: center; }
+.ed-sources { font-size: 0.8rem; margin: 6px 0; }
+.ed-sources summary { cursor: pointer; color: var(--blue); }
+.ed-lit { margin: 6px 0; }
+@media (max-width: 759px) {
+  .app.editor .stage { grid-template-columns: 1fr; grid-template-rows: 45vh 1fr; }
+}

@@ -1,6 +1,7 @@
 // app.js — glue: load data + rig, create the viewer and the panel, wire taps to the panel.
 import { createViewer } from "./js/viewer.js";
 import { createPanel } from "./js/panel.js";
+import { createSequencePlayer } from "./js/sequence.js";
 
 const $ = (id) => document.getElementById(id);
 const dom = {
@@ -33,11 +34,12 @@ async function main() {
   const appleTouch = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   if (appleTouch && a.relList?.supports?.("ar")) dom.arLink.hidden = false;
 
-  let viewer;
+  let viewer, sequences;
   try {
     viewer = await createViewer({
       container: dom.viewport, rigMeta, modelUrl: "./models/anatomy-rig.usdz", onStatus: setStatus,
       onPick: (hit) => { if (hit) panel.select(hit.region, hit.side); },
+      onPairExit: () => { sequences?.hide(); if (panel.getSelection()) dom.sideBadge.hidden = false; },
       onHover: (h) => {
         // Mouse only: a small label at the cursor naming what a click would select.
         if (!h) { dom.hoverLabel.hidden = true; return; }
@@ -51,13 +53,15 @@ async function main() {
     setStatus("error", `Could not load the figure: ${err?.message ?? err}`);
     throw err;
   }
-  const panel = createPanel({ dom, knowledge, viewer });
-  dom.resetPoseButton.addEventListener("click", () => { viewer.resetPose(); viewer.resetCamera(); panel.select(null); });
+  sequences = createSequencePlayer({ dom, knowledge, viewer });
+  const panel = createPanel({ dom, knowledge, viewer, sequences });
+  dom.resetPoseButton.addEventListener("click", () => { viewer.exitPair(); viewer.resetPose(); viewer.resetCamera(); panel.select(null); });
   // Keyboard (desktop): Escape goes back to the region list.
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && viewer.inPair()) { viewer.exitPair(); return; }
     if (e.key === "Escape" && panel.getSelection() && !e.target.closest?.("input, select, textarea")) panel.select(null);
   });
-  window.__bjj = { viewer, panel, knowledge }; // for e2e tests and the console
+  window.__bjj = { viewer, panel, knowledge, sequences }; // for e2e tests and the console
 }
 
 main().catch((err) => console.error(err));
