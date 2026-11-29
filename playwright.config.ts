@@ -6,10 +6,13 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "./e2e",
   timeout: 45_000,
+  // One retry on CI absorbs runner hiccups; a test that only passes on retry is still reported
+  // as "flaky" in the summary, so races stay visible instead of silently deploying.
+  retries: process.env.CI ? 1 : 0,
   expect: { timeout: 15_000 },
   use: { baseURL: "http://127.0.0.1:4173", trace: "on-first-retry" },
   webServer: {
-    command: "npm run build && python3 -m http.server 4173 --bind 127.0.0.1 --directory app",
+    command: "npm run build && node tools/web/serve.mjs 4173 127.0.0.1",
     url: "http://127.0.0.1:4173",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000

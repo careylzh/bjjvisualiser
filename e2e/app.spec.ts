@@ -190,9 +190,13 @@ test("Show on figure opens the two-person, step-by-step view with a colour key",
   await expect(bar).toBeVisible();
   await expect(page.locator(".seq-legend")).toContainText("You");
   await expect(page.locator(".seq-legend")).toContainText("Partner");
+  await expect(bar.locator(".seq-count")).toHaveText(/^\d+ \/ \d+$/);
+  // The player autoplays (1.6 s per step), so on a slow runner it may already be past step 1.
+  // Never assert on autoplay timing: tapping a step dot pauses and jumps, which is deterministic.
+  await bar.locator(".seq-dots button").first().click();
+  await expect(bar.locator(".seq-play")).toHaveText(/^(Play|Replay)$/);
   await expect(bar.locator(".seq-count")).toHaveText(/^1 \/ \d+$/);
   await expect(bar.locator(".seq-caption")).toContainText(/side control/i);
-  await bar.locator(".seq-play").click(); // pause, then step by hand
   await bar.locator(".seq-next").click();
   await expect(bar.locator(".seq-count")).toHaveText(/^2 \/ \d+$/);
   await bar.locator(".seq-prev").click();

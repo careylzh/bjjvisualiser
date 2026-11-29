@@ -12,7 +12,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "dev": "python3 -m http.server 5173 --bind 0.0.0.0 --directory app",
+    "dev": "node tools/web/serve.mjs 5173 0.0.0.0",
     "prepare:pages": "node tools/web/prepare-pages.mjs",
     "legacy:generate": "tsx legacy/note-to-scene/scripts/generateSample.ts",
     "shots": "node tools/web/shots.mjs",

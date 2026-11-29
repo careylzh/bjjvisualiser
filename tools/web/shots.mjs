@@ -10,7 +10,7 @@ const root = path.resolve(import.meta.dirname, "..", "..");
 const out = path.join(root, ".shots");
 await mkdir(out, { recursive: true });
 const port = 4192;
-const srv = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "--directory", path.join(root, "app")], { stdio: "ignore" });
+const srv = spawn(process.execPath, [path.join(root, "tools/web/serve.mjs"), String(port), "127.0.0.1"], { stdio: "ignore" });
 await new Promise((r) => setTimeout(r, 800));
 
 async function shoot(browserType, device, name) {
@@ -26,9 +26,9 @@ async function shoot(browserType, device, name) {
   await page.screenshot({ path: `${out}/${name}-shoulder.png` });
   const kimuraBullet = page.locator('article[data-technique="kimura"] .tech > summary');
   if (await kimuraBullet.count()) await kimuraBullet.click(); // phone: open the bullet first
-  await page.locator('article[data-technique="kimura"] button[data-demo]').click();
+  await page.locator('article[data-technique="kimura"] button[data-sequence]').click(); // two-person view (D-5)
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: `${out}/${name}-kimura-demo.png` });
+  await page.screenshot({ path: `${out}/${name}-kimura-sequence.png` });
   await browser.close();
   console.log(`${name}: 3 screenshots in ${path.relative(root, out)}/`);
 }

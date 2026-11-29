@@ -28,7 +28,7 @@ npm test               # vitest: knowledge facts pinned as regressions + legacy 
 npm run test:e2e       # Playwright: phone, iPad (chromium + webkit), desktop 1280, laptop 1366, desktop-wide 1920
 npm run shots          # headless screenshots → .shots/*.png — LOOK at them
 npm run build:rig      # only after editing tools/rig/build_anatomy_rig.py (needs python3+pxr, usdzip)
-npm run dev            # http://localhost:5173 (python http.server over app/)
+npm run dev            # http://localhost:5173 (tools/web/serve.mjs over app/; not python http.server — its 5-deep backlog resets connections under parallel e2e)
 ```
 - **`app/data/knowledge.json` is a committed build output.** Pages serves it. Regenerate it
   (`npm run build:knowledge`) in the same commit as any `knowledge/` edit or version bump.

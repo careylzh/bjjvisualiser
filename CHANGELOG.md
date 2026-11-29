@@ -5,6 +5,22 @@ All notable changes to the BJJ Visualiser. Dates are `YYYY-MM-DD`. Versions foll
 
 ## [Unreleased]
 
+### 2026-11-29 — CI fix: red CI no longer deploys; two e2e flakes removed
+
+No app change (tests, tooling and workflows only). CI had failed on v1.4.0 and v1.5.0 while
+Pages deployed anyway.
+- **Deploy waits for CI.** `deploy-pages.yml` now runs on `workflow_run` of a *successful* CI
+  push run on `main` and checks out that exact commit. Manual dispatch still works.
+- **Flake 1 (the CI failure):** the "Show on figure" e2e test raced the 1.6 s autoplay. On a slow
+  runner the player was already at step 2 before "Pause" landed, so Next went to step 3 ("3 / 4").
+  The test now taps the first step dot (pause + jump), which doesn't depend on timing.
+- **Flake 2 (found while stress-testing):** `python3 -m http.server` has a listen backlog of 5;
+  parallel workers got `ERR_CONNECTION_RESET` on ES modules and the page hung on "Loading…".
+  Replaced with a zero-dependency `tools/web/serve.mjs` (backlog 511) for e2e, shots and `npm run dev`.
+- Playwright retries once on CI (shown as "flaky" if a retry is used, so it stays visible).
+- `npm run shots` clicked the kimura's old `data-demo` button (gone since v1.4.0); now opens the
+  two-person view.
+
 ### 2026-11-29 — Round 8 (**v1.5.0**, build 8): real-body intro
 
 `minor` (new feature). Commit `cbadf9b`.

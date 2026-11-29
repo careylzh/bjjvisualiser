@@ -1,11 +1,14 @@
 name: Deploy GitHub Pages
 
-# Every push to main deploys app/ as a static site. The version steward tags releases
-# before pushing (scripts/version.sh), so the deployed footer always names a tag.
+# Every push to main deploys app/ as a static site — but ONLY after the CI workflow (build,
+# unit, Playwright e2e on every surface) has passed for that exact commit. A red CI never
+# reaches the live site. The version steward tags releases before pushing (scripts/version.sh),
+# so the deployed footer always names a tag. A manual dispatch still deploys the chosen ref.
 on:
-  push:
-    branches:
-      - main
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -19,6 +22,11 @@ concurrency:
 
 jobs:
   deploy:
+    # workflow_run fires on every CI completion; deploy only a successful push run on main.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -26,6 +34,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # deploy exactly the commit CI tested, not whatever main points at now
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Setup Node
         uses: actions/setup-node@v4
