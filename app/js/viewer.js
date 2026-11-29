@@ -10,8 +10,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { USDLoader } from "three/addons/loaders/USDLoader.js";
 
-const HIGHLIGHT = new THREE.Color(0xff7a45);
-const PULSE = new THREE.Color(0xff3b1f);
+const HIGHLIGHT = new THREE.Color(0x8fc3ff);
+const PULSE = new THREE.Color(0x5aa8ff);
 const TAP_SLOP_PX = 8;
 
 export async function createViewer({ container, rigMeta, modelUrl, onPick, onHover, onStatus }) {
@@ -35,7 +35,7 @@ export async function createViewer({ container, rigMeta, modelUrl, onPick, onHov
   controls.maxDistance = 6;
   controls.maxPolarAngle = Math.PI * 0.92;
 
-  scene.add(new THREE.HemisphereLight(0xdde7f3, 0x2a2420, 1.6));
+  scene.add(new THREE.HemisphereLight(0xdde7f3, 0x1a2740, 1.6));
   const key = new THREE.DirectionalLight(0xffffff, 2.0);
   key.position.set(2.5, 4, 3);
   scene.add(key);
@@ -45,12 +45,12 @@ export async function createViewer({ container, rigMeta, modelUrl, onPick, onHov
 
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(1.1, 48),
-    new THREE.MeshStandardMaterial({ color: 0x1c242d, roughness: 1, metalness: 0, transparent: true, opacity: 0.9 })
+    new THREE.MeshStandardMaterial({ color: 0x13233f, roughness: 1, metalness: 0, transparent: true, opacity: 0.9 })
   );
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = 0.002;
   scene.add(ground);
-  const ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.13, 64), new THREE.MeshBasicMaterial({ color: 0x2f3a46, side: THREE.DoubleSide }));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.13, 64), new THREE.MeshBasicMaterial({ color: 0x2b4670, side: THREE.DoubleSide }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.003; scene.add(ring);
 
   // --- rig --------------------------------------------------------------------------------

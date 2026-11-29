@@ -136,7 +136,10 @@ export function createPanel({ dom, knowledge, viewer }) {
     const posBadges = t.positions.map((p) => el("span", { class: `badge pos ${positionMatches(p) ? "match" : "dim"}`, title: p.note ?? "" },
       `${positions.get(p.position)?.label ?? p.position} ${ROLE_GLYPH[p.attacker_role] ?? ""}`));
     const notes = t.positions.filter((p) => p.note && positionMatches(p)).slice(0, 4).map((p) =>
-      el("li", {}, el("b", {}, positions.get(p.position)?.label ?? p.position), ": ", p.note));
+      // Position name is the bullet; the how-to after the colon is one tap away.
+      el("li", {}, el("details", { class: "pos-note" },
+        el("summary", {}, el("b", {}, positions.get(p.position)?.label ?? p.position)),
+        el("p", {}, p.note))));
 
     let sourcesBox = null;
     const actions = el("div", { class: "card-actions" },
